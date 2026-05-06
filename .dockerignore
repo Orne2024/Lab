@@ -1,0 +1,7 @@
+.git
+node_modules
+.expo
+coverage
+dist
+npm-debug.log*
+pnpm-debug.log*

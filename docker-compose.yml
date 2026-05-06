@@ -1,0 +1,58 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: mysql://root:root@mysql-docker:3306/circletrust
+    networks:
+      - back
+  mysql-docker:
+    image: mysql:8.3.0
+    container_name: mysql-docker
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: circletrust
+    ports:
+      - "3307:3306"
+    volumes:
+      - circletrust_db:/var/lib/mysql
+    networks:
+      - back
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root --password=root"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+networks:
+  back:
+    driver: bridge
+
+volumes:
+  circletrust_db:
+
+
+# services:
+#   app:
+#     build: .
+#     restart: unless-stopped
+#     ports:
+#       - "3000:3000"
+#     environment:
+#       NODE_ENV: production
+#       # On utilise toujours l'alias 'mysql-docker' car ils seront sur le même réseau
+#       DATABASE_URL: mysql://root:root@mysql-docker:3306/circletrust
+#     networks:
+#       - microservices-net
+#     # Note : Le "depends_on" avec condition "healthy" ne fonctionne pas 
+#     # nativement à travers deux fichiers Compose différents. 
+#     # L'app tentera de se connecter et réussira si le container du Projet 1 est prêt.
+
+# networks:
+#   # On indique que le réseau existe déjà et a été créé par le Projet 1
+#   microservices-net:
+#     external: true

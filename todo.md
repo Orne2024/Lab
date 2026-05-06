@@ -1,0 +1,48 @@
+# Project TODO
+
+- [x] Privacy-first app theme and navigation
+- [x] Welcome, authentication, and 21+ access gate screens
+- [x] Identity verification flow with ID upload, selfie upload, verification status, and Verified badge
+- [x] Onboarding questionnaire for age range, interests, goals, personality, and availability
+- [x] Location consent flow that explains matching-only use and approximate distance display
+- [x] User profile screen without visible location fields
+- [x] Matching system that filters by proximity, age range, and compatibility, then groups users into locked circles of 5–6
+- [x] Active circle screen showing first names, verified badges, and approximate distance ranges only
+- [x] Group chat screen for circle members
+- [x] Event creation and RSVP flow using manually entered general meeting points only
+- [x] Notifications model for new circle, messages, and events
+- [x] Monetization screens for free tier, premium rematching, priority placement, and paid verified host group creation
+- [x] Safety features for reporting and blocking users
+- [x] Backend API routes for auth-oriented session state, verification, profiles, matching, circles, chat, events, RSVP, safety, and membership
+- [x] PostgreSQL database schema for users, profiles, verification records, circles, memberships, messages, events, RSVPs, reports, blocks, and subscriptions
+- [x] Docker-ready deployment documentation
+- [x] Custom CircleTrust app icon and app configuration branding
+- [x] TypeScript, lint, and unit test validation
+- [x] Separate public marketing landing page route that does not replace the in-app Home tab
+- [x] Landing page hero section with strong CircleTrust headline and short product explanation
+- [x] Landing page feature highlights, trust and safety, pricing, how-it-works, and waitlist CTA sections
+- [x] Mobile-first responsive landing page layout and styling
+- [x] Waitlist capture interaction with local confirmation feedback
+- [x] Validation for landing page route and existing mobile app tabs
+- [x] Warmer Home screen headline, supporting copy, readiness labels, and action wording from the new UX document
+- [x] Safer identity verification area with reassurance copy and four-step MVP placeholder flow
+- [x] Human match language replacing percentage compatibility scores across the app
+- [x] Emotionally warmer Circle screen with strong match badge, simplified privacy boundaries, and first meetup section
+- [ ] Softer Premium wording focused on optional upgrade timing and mission-driven value
+- [x] Safer Events copy and renamed meetup planning CTA
+- [x] Softer Chat boundary copy and suggested first message placeholder
+- [x] Editable profile controls that let testers modify profile details in-app
+- [x] Precise preference controls for age range, interests, goals, personality, availability, distance, and meetup comfort
+- [x] Local testable state so profile and preferences visibly update matching/profile UI without external integrations
+- [x] Validation coverage for updated wording, editable profile, and precise preferences
+- [x] Circle capacity rules that close circles at target size, enforce a hard maximum of 10, and prevent new users from joining closed circles
+- [x] Sister-circle behavior and full-circle message for users who match criteria after a circle closes
+- [x] Premium and verified-host safeguards so paid users can receive priority in the next similar circle but cannot override closed circles
+- [x] Purple/dark CircleTrust app theme matching the provided landing-page reference palette
+- [x] Validation coverage for circle capacity, sister-circle messaging, and protected small-group trust model
+- [x] Refine CircleTrust palette to match the provided purple, white, lavender, and dark reference image exactly across app screens
+- [x] Add first-time full Circle Hatching matching flow with glowing egg, pulsing, member-found text, cracks, calm opening, light expansion, and transition to Circle screen
+- [x] Add shorter repeat Circle Hatching flow for later matches after the first successful match
+- [x] Reveal circle members one by one after the hatching transition with smooth premium motion
+- [x] Add subtle haptic feedback during Circle Hatching cracking moments without making the experience playful or cartoonish
+- [x] Validation coverage for exact palette tokens and Circle Hatching first-time/repeat behavior
