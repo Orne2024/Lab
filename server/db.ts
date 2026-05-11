@@ -140,6 +140,20 @@ export async function signupUser(input: { email: string; password: string; name:
   return { ...user[0], isFirstLogin: true };
 }
 
+export async function findUserByEmail(email: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(users).where(eq(users.email, email)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateUserPassword(userId: number, password: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const passwordHash = hashPassword(password);
+  await db.update(users).set({ passwordHash }).where(eq(users.id, userId));
+}
+
 export async function loginUser(email: string, password: string) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
@@ -163,8 +177,30 @@ export async function getIsFirstLogin(userId: number): Promise<boolean> {
   const db = await getDb();
   if (!db) return true;
 
-  const profile = await db.select().from(profiles).where(eq(profiles.userId, userId)).limit(1);
-  return profile.length === 0 || !profile[0].onboardingComplete;
+  const result = await db.select().from(profiles).where(eq(profiles.userId, userId)).limit(1);
+  if (result.length === 0) return true;
+
+  const profile = result[0];
+  
+  // Parse JSON fields
+  let interests: string[] = [];
+  try { interests = JSON.parse(profile.interestsJson || "[]"); } catch (e) {}
+  let backgrounds: string[] = [];
+  try { backgrounds = JSON.parse(profile.backgroundsJson || "[]"); } catch (e) {}
+  
+  // The user considers onboarding complete if the flag is true OR 
+  // if essential fields are present as a fallback.
+  const onboardingIsComplete = 
+    profile.onboardingComplete === true || 
+    (
+      profile.firstName && 
+      profile.city && 
+      profile.bio && 
+      backgrounds.length > 0 &&
+      interests.length > 0
+    );
+
+  return !onboardingIsComplete;
 }
 
 export type AgeRange = "21-27" | "28-34" | "35-44" | "45+";
@@ -558,33 +594,42 @@ export async function getMeetupSuggestions(
   }
 }
 
-export async function saveOnboardingProfile(userId: number, input: {
-  firstName: string;
-  lastName: string;
-  city: string;
-  phoneNumber: string;
-  ageRange: any;
-  interest: string;
-}) {
+export async function saveOnboardingProfile(userId: number, input: any) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
-  // Update user name and city if needed
-  await db.update(users).set({ 
-    name: `${input.firstName} ${input.lastName}`,
-    city: input.city 
-  }).where(eq(users.id, userId));
+  // Update user name and city if available
+  const userUpdate: any = {};
+  if (input.firstName) {
+    userUpdate.name = input.lastName ? `${input.firstName} ${input.lastName}` : input.firstName;
+  }
+  if (input.city) {
+    userUpdate.city = input.city;
+  }
+
+  if (Object.keys(userUpdate).length > 0) {
+    await db.update(users).set(userUpdate).where(eq(users.id, userId));
+  }
 
   // Upsert profile
   const existing = await db.select().from(profiles).where(eq(profiles.userId, userId)).limit(1);
-  const profileData = {
+  
+  // Format JSON fields safely
+  const interests = Array.isArray(input.interests) ? input.interests : (input.interest ? [input.interest] : []);
+  const goals = Array.isArray(input.goals) ? input.goals : [];
+  const availability = Array.isArray(input.availability) ? input.availability : [];
+  const backgrounds = Array.isArray(input.backgrounds) ? input.backgrounds : (input.background ? [input.background] : []);
+
+  const profileData: any = {
     userId,
-    firstName: input.firstName,
-    ageRange: input.ageRange,
-    interestsJson: JSON.stringify([input.interest]),
-    goalsJson: JSON.stringify([]), // Default empty for now
-    personality: "social" as const, // Default for now
-    availabilityJson: JSON.stringify([]),
+    firstName: input.firstName || "User",
+    ageRange: input.ageRange || "28-34",
+    interestsJson: JSON.stringify(interests),
+    goalsJson: JSON.stringify(goals),
+    personality: "social",
+    availabilityJson: JSON.stringify(availability),
+    backgroundsJson: JSON.stringify(backgrounds),
+    bio: input.bio || "",
     onboardingComplete: true,
   };
 

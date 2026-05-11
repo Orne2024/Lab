@@ -1,9 +1,14 @@
 import { Redirect } from "expo-router";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function Index() {
-  // In a real app, check if user is logged in here
-  // const { isLoggedIn } = useAuth();
-  // if (isLoggedIn) return <Redirect href="/(tabs)" />;
+  const { user, loading } = useAuth();
+  
+  if (loading) return null;
+  
+  if (user) {
+    return <Redirect href="/(tabs)/profile" />;
+  }
   
   return <Redirect href="/landing" />;
 }

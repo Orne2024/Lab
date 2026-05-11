@@ -36,6 +36,7 @@ export const profiles = mysqlTable("profiles", {
   goalsJson: text("goalsJson").notNull(),
   personality: mysqlEnum("personality", ["calm", "social", "active", "focused"]).notNull(),
   availabilityJson: text("availabilityJson").notNull(),
+  backgroundsJson: text("backgroundsJson"),
   bio: text("bio"),
   onboardingComplete: boolean("onboardingComplete").default(false).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),

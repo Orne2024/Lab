@@ -278,7 +278,12 @@ class SDKServer {
       lastSignedIn: signedInAt,
     });
 
-    return user;
+    const isFirstLogin = await db.getIsFirstLogin(user.id);
+
+    return {
+      ...user,
+      isFirstLogin,
+    };
   }
 }
 

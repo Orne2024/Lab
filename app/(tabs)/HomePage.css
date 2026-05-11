@@ -1,0 +1,193 @@
+/* ===========================
+   SUBTLE GRADIENTS BEHIND SECTIONS
+   =========================== */
+
+.home-hero {
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.home-hero::before {
+  content: "";
+  position: absolute;
+  inset: -20% -20% auto -20%;
+  height: 120%;
+  background: radial-gradient(800px 400px at 20% -10%,
+    rgba(124, 92, 255, 0.18),
+    transparent 60%),
+    radial-gradient(600px 300px at 100% 100% 10%,
+    rgba(40, 48, 120, 0.18),
+    transparent 60%),
+    linear-gradient(180deg, rgba(10, 11, 18, 0) 0%,
+    rgba(10, 10, 18, 0.6) 100%);
+
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(40px);
+}
+
+.explore-section {
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.explore-section::before {
+  content: "";
+  position: absolute;
+  inset: -20% -20% auto -20%;
+  height: 130%;
+  background: radial-gradient(700px 350px at 10% 0%,
+    rgba(124, 92, 255, 0.12),
+    transparent 60%),
+    radial-gradient(600px 300px at 90% 20%,
+    rgba(30, 40, 100, 0.18),
+    transparent 60%),
+    linear-gradient(180deg, rgba(11, 11, 18, 0) 0%, rgba(11, 11, 18, 0.7) 100%);
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(50px);
+}
+
+.why-section {
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.why-section::before {
+  content: "";
+  position: absolute;
+  inset: -20% -20% auto -20%;
+  height: 120%;
+  background: radial-gradient(600px 300px at 50% -20%,
+    rgba(124, 92, 255, 0.10),
+    transparent 60%),
+    radial-gradient(500px 250px at 100% 30%,
+    rgba(30, 40, 100, 0.12),
+    transparent 60%),
+    linear-gradient(180deg, rgba(11, 11, 18, 0) 0%, rgba(11, 11, 18, 0.8) 100%);
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(45px);
+}
+
+.place-search {
+  position: relative;
+  margin: 12px 0 14px;
+}
+
+.place-search input {
+  width: 100%;
+  background: #111118;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  color: #f5f5f7;
+  padding: 13px 15px;
+  font-size: 14px;
+  outline: none;
+}
+
+.place-search input:focus {
+  border-color: rgba(124, 92, 255, 0.75);
+}
+
+.place-suggestions {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  background: #171720;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  overflow: hidden;
+  z-index: 20;
+}
+
+.place-suggestion {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: #f5f5f7;
+  padding: 13px 14px;
+  display: flex;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.place-suggestion:hover {
+  background: rgba(124, 92, 255, 0.12);
+}
+
+.place-suggestion strong {
+  display: block;
+  font-size: 14px;
+}
+
+.place-suggestion small {
+  display: block;
+  color: #a1a1aa;
+  font-size: 12px;
+}
+
+/* Subtle hover/touch animations for Home page cards */
+
+.build-circle-card,
+.experience-card,
+.why-card,
+.category-chip,
+.primary-button {
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease;
+}
+
+.build-circle-card:hover,
+.experience-card:hover,
+.why-card:hover {
+  transform: translateY(-3px) scale(1.01);
+  border-color: rgba(124, 92, 255, 0.28);
+  box-shadow: 0 14px 38px rgba(124, 92, 255, 0.14);
+}
+
+.experience-card:active,
+.build-circle-card:active,
+.why-card:active {
+  transform: translateY(-1px) scale(0.995);
+}
+
+.category-chip:hover {
+  border-color: rgba(124, 92, 255, 0.4);
+  background: rgba(124, 92, 255, 0.12);
+}
+
+.primary-button:hover {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 12px 30px rgba(124, 92, 255, 0.28);
+}
+
+.primary-button:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Mobile touch feedback */
+@media (hover: none) {
+  .build-circle-card:hover,
+  .experience-card:hover,
+  .why-card:hover,
+  .primary-button:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .build-circle-card:active,
+  .experience-card:active,
+  .why-card:active {
+    transform: scale(0.985);
+    border-color: rgba(124, 92, 255, 0.25);
+  }
+}

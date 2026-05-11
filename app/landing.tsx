@@ -5,8 +5,9 @@ import {
   Text, 
   TouchableOpacity, 
   TextInput, 
-  useWindowDimensions 
+  useWindowDimensions,
 } from "react-native";
+import { Image } from "expo-image";
 import { 
   ShieldCheck, 
   Lock, 
@@ -26,6 +27,19 @@ export default function LandingPage() {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const isMobile = width < 768;
+
+  const [newsletterEmail, setNewsletterEmail] = React.useState("");
+  const [isSubscribed, setIsSubscribed] = React.useState(false);
+
+  const handleEmailSubscribe = () => {
+    if (!newsletterEmail || !newsletterEmail.includes("@")) {
+      return;
+    }
+    // Simulate API call
+    setIsSubscribed(true);
+    setNewsletterEmail("");
+    setTimeout(() => setIsSubscribed(false), 5000);
+  };
 
   return (
     <ScreenContainer edges={["top", "bottom", "left", "right"]} className="bg-white">
@@ -97,25 +111,20 @@ export default function LandingPage() {
                 </TouchableOpacity>
               </Link>
 
-              <TouchableOpacity className="flex flex-row items-center gap-2 rounded-xl border border-slate-200 bg-white px-7 py-4 shadow-md">
-                <PlayCircle size={20} color="#7e22ce" />
-                <Text className="font-semibold text-slate-950">Watch how it works</Text>
-              </TouchableOpacity>
+            </View>
+
+            <View className="mt-10 overflow-hidden rounded-2xl bg-slate-100 shadow-sm">
+              <Image 
+                source={require("../assets/images/social-circle.png")} 
+                className="h-48 w-full"
+                contentFit="cover"
+                style={{ height: 192, width: "100%" }}
+              />
             </View>
 
             <Text className="mt-6 text-sm text-slate-500">
               Be the first to connect in your area. Join 1,000+ early members.
             </Text>
-          </View>
-
-          {/* Phone Mockups (simplified for RN) */}
-          <View className="relative flex-1 items-center justify-center">
-            <View className="absolute h-64 w-64 rounded-full bg-purple-200 blur-3xl opacity-50" />
-            <View className="flex flex-row items-center justify-center -space-x-10">
-              <PhoneMockup rotate="-rotate-12" title="Members" />
-              <PhoneMockup main title="Sunday Growth Circle" />
-              <PhoneMockup rotate="rotate-12" title="Chat" />
-            </View>
           </View>
         </View>
 
@@ -271,30 +280,6 @@ export default function LandingPage() {
           </View>
         </View>
 
-        {/* Final CTA */}
-        <View className="bg-purple-950 px-6 py-16" style={{ backgroundColor: '#17002f' }}>
-          <View className={`mx-auto max-w-7xl flex flex-col justify-between gap-8 ${isMobile ? "items-center" : "flex-row items-center"}`}>
-            <View>
-              <Text className="text-4xl font-bold text-white">Ready to find your circle?</Text>
-              <Text className="mt-3 text-purple-100">
-                Join the waitlist and be one of the first in your area.
-              </Text>
-            </View>
-
-            <View className="flex w-full max-w-md flex-row items-center rounded-xl bg-white p-2">
-              <TextInput 
-                placeholder="Enter your email" 
-                className="flex-1 px-4 text-slate-900 outline-none" 
-              />
-              <TouchableOpacity 
-                className="rounded-lg bg-purple-700 px-6 py-3"
-                onPress={() => router.push("/auth?mode=signup")}
-              >
-                <Text className="font-semibold text-white">Join</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
 
         {/* Footer */}
         <View className="bg-slate-950 px-6 py-12" style={{ backgroundColor: '#0d001f' }}>
@@ -312,24 +297,40 @@ export default function LandingPage() {
               </View>
             </View>
 
-            <FooterLinks title="Product" links={["How it works", "Features", "Pricing", "For hosts"]} /> 
-            <FooterLinks title="Company" links={["About us", "Safety", "Blog", "Contact"]} /> 
-            <FooterLinks title="Support" links={["Help center", "Guidelines", "Privacy policy", "Terms"]} />
+            <View> 
+              <Text className="font-bold text-white">Support</Text> 
+              <View className="mt-4 space-y-4"> 
+                <TouchableOpacity onPress={() => router.push("/faq")}><Text className="text-sm text-purple-100">FAQ</Text></TouchableOpacity> 
+                <TouchableOpacity onPress={() => router.push("/privacy")}><Text className="text-sm text-purple-100">Privacy policy</Text></TouchableOpacity> 
+                <TouchableOpacity onPress={() => router.push("/terms")}><Text className="text-sm text-purple-100">Terms</Text></TouchableOpacity> 
+                <View className="mt-2">
+                  <Text className="text-xs text-purple-300 font-bold uppercase mb-1">Contact</Text>
+                  <Text className="text-sm text-purple-100">supportcircletrust@gmail.com</Text>
+                </View>
+              </View> 
+            </View>
 
             <View className="max-w-xs">
               <Text className="font-bold text-white">Stay in the loop</Text>
               <Text className="mt-3 text-sm text-purple-100">
-                Get updates on new features, locations, and early access.
+                {isSubscribed ? "Thank you! We'll be in touch." : "Get updates on new features, locations, and early access."}
               </Text>
-              <View className="mt-4 flex flex-row rounded-lg bg-white p-1">
-                <TextInput 
-                  placeholder="Email" 
-                  className="min-w-0 flex-1 px-3 text-slate-900 outline-none" 
-                />
-                <TouchableOpacity className="rounded-md bg-purple-700 px-4 py-2">
-                  <Mail size={16} color="white" />
-                </TouchableOpacity>
-              </View>
+              {!isSubscribed && (
+                <View className="mt-4 flex flex-row rounded-lg bg-white p-1">
+                  <TextInput 
+                    placeholder="Email" 
+                    value={newsletterEmail}
+                    onChangeText={setNewsletterEmail}
+                    className="min-w-0 flex-1 px-3 text-slate-900 outline-none" 
+                  />
+                  <TouchableOpacity 
+                    className="rounded-md bg-purple-700 px-4 py-2"
+                    onPress={handleEmailSubscribe}
+                  >
+                    <Mail size={16} color="white" />
+                  </TouchableOpacity>
+                </View>
+              )}
             </View>
           </View>
         </View>

@@ -22,6 +22,13 @@
       "when": 1777883386632,
       "tag": "0002_smiling_yellowjacket",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1778097696261,
+      "tag": "0003_groovy_monster_badoon",
+      "breakpoints": true
     }
   ]
 }

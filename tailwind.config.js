@@ -22,6 +22,17 @@ module.exports = {
   theme: {
     extend: {
       colors: tailwindColors,
+      fontFamily: {
+        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'sans-serif'],
+      },
+      fontSize: {
+        'h1': ['28px', { fontWeight: '800', letterSpacing: '-0.04em' }],
+        'h2': ['20px', { fontWeight: '700' }],
+        'body': ['14px', { lineHeight: '1.45' }],
+      },
+      letterSpacing: {
+        tightest: '-0.04em',
+      },
     },
   },
   plugins: [

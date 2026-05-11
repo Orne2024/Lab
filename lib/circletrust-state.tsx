@@ -22,10 +22,12 @@ export type CircleTrustState = {
   lastSavedMessage: string;
   hasCompletedFirstMatch: boolean;
   circleRevealRun: number;
+  favorites: string[];
   completeCircleHatching: () => void;
+  toggleFavorite: (id: string) => void;
   updateProfile: (patch: Partial<EditableCircleProfile>) => void;
   updatePreferences: (patch: Partial<CirclePreferences>) => void;
-  togglePreferenceItem: (field: "interests" | "goals" | "availability", value: string) => void;
+  togglePreferenceItem: (field: "interests" | "goals" | "availability" | "backgrounds" | "meetupVibes", value: string) => void;
   setVerificationStatus: (status: CircleTrustState["verificationStatus"]) => void;
   setAgeConfirmed: (confirmed: boolean) => void;
   setLocationConsent: (enabled: boolean) => void;
@@ -54,10 +56,17 @@ export function CircleTrustProvider({ children }: { children: ReactNode }) {
   const [lastSavedMessage, setLastSavedMessage] = useState("Profile and preferences are connected locally for this MVP preview.");
   const [hasCompletedFirstMatch, setHasCompletedFirstMatch] = useState(false);
   const [circleRevealRun, setCircleRevealRun] = useState(0);
+  const [favorites, setFavorites] = useState<string[]>([]);
 
   const completeCircleHatching = useCallback(() => {
     setHasCompletedFirstMatch(true);
     setCircleRevealRun((current) => current + 1);
+  }, []);
+
+  const toggleFavorite = useCallback((id: string) => {
+    setFavorites((current) => 
+      current.includes(id) ? current.filter(favId => favId !== id) : [...current, id]
+    );
   }, []);
 
   const updateProfile = useCallback((patch: Partial<EditableCircleProfile>) => {
@@ -68,7 +77,7 @@ export function CircleTrustProvider({ children }: { children: ReactNode }) {
     setPreferences((current) => ({ ...current, ...patch }));
   }, []);
 
-  const togglePreferenceItem = useCallback((field: "interests" | "goals" | "availability", value: string) => {
+  const togglePreferenceItem = useCallback((field: "interests" | "goals" | "availability" | "backgrounds" | "meetupVibes", value: string) => {
     setPreferences((current) => {
       const currentValues = current[field];
       const nextValues = currentValues.includes(value)
@@ -107,6 +116,7 @@ export function CircleTrustProvider({ children }: { children: ReactNode }) {
     setLastSavedMessage("Preview profile reset to the default CircleTrust tester.");
     setHasCompletedFirstMatch(false);
     setCircleRevealRun(0);
+    setFavorites([]);
   }, []);
 
   const value = useMemo(
@@ -123,7 +133,9 @@ export function CircleTrustProvider({ children }: { children: ReactNode }) {
       lastSavedMessage,
       hasCompletedFirstMatch,
       circleRevealRun,
+      favorites,
       completeCircleHatching,
+      toggleFavorite,
       updateProfile,
       updatePreferences,
       togglePreferenceItem,
@@ -140,7 +152,9 @@ export function CircleTrustProvider({ children }: { children: ReactNode }) {
       ageConfirmed,
       circlePlacementMessage,
       circleRevealRun,
+      favorites,
       completeCircleHatching,
+      toggleFavorite,
       hasCompletedFirstMatch,
       lastSavedMessage,
       locationConsent,

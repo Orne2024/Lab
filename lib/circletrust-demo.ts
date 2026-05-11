@@ -1,19 +1,21 @@
 export type AgeRange = "21-27" | "28-34" | "35-44" | "45+";
-export type Personality = "calm" | "social" | "active" | "focused";
 export type RsvpStatus = "going" | "maybe" | "declined";
-export type MeetupComfort = "Public daytime only" | "Public evening okay" | "Group-hosted events" | "Flexible after trust builds";
+export type MeetupComfort = "Public daytime only" | "Public evening okay" | "Group-hosted event" | "Low-pressure coffee" | "Outdoor walk" | "No private homes";
 
 export interface EditableCircleProfile {
   firstName: string;
   bio: string;
-  cityHint: string;
-  pronouns: string;
+  city: string;
+  gender: string;
+  avatar?: string;
 }
 
 export interface CirclePreferences {
   ageRange: AgeRange;
-  personality: Personality;
+  backgrounds: string[];
+  customBackground?: string;
   interests: string[];
+  meetupVibes: string[];
   goals: string[];
   availability: string[];
   distanceRange: string;
@@ -58,30 +60,55 @@ export interface CircleEventItem {
 }
 
 export const ageRangeOptions: AgeRange[] = ["21-27", "28-34", "35-44", "45+"];
-export const personalityOptions: Personality[] = ["calm", "social", "active", "focused"];
-export const distanceOptions = ["within 1–3 miles", "within 3–5 miles", "within 5–10 miles", "nearby only after more people join"];
+export const backgroundOptions = [
+  "Healthcare", "IT & Tech", "Business", "Creative", "Education", "Science",
+  "Fitness & Wellness", "Student", "Trades", "Public Service", "Law", "Aviation",
+  "Agriculture", "Real Estate", "Finance", "Nonprofit", "Architecture", "Other"
+];
+export const genderOptions = ["Male", "Female"];
+export const distanceOptions = ["within 1–3 miles", "within 3–5 miles", "within 5–10 miles", "Expand distance only if needed"];
 export const meetupComfortOptions: MeetupComfort[] = [
   "Public daytime only",
   "Public evening okay",
-  "Group-hosted events",
-  "Flexible after trust builds",
+  "Group-hosted event",
+  "Low-pressure coffee",
+  "Outdoor walk",
+  "No private homes",
 ];
-export const interestOptions = ["Sports", "Dance", "Prayer", "Study", "Walking", "Books", "Volunteer", "Coffee", "Cooking", "Parenting"];
-export const goalOptions = ["Friendship", "Growth", "Accountability", "Consistency", "Service", "Encouragement", "Faith", "Wellness"];
-export const availabilityOptions = ["Weekday evenings", "Friday nights", "Saturday mornings", "Sunday afternoons", "Lunch breaks", "Flexible"];
+export const interestOptions = [
+  "Sports", "Dance", "Prayer", "Study", "Walking", "Books", "Volunteer", "Coffee", "Cooking", "Parenting",
+  "Museums", "Restaurants", "Board games", "Hiking", "Art", "Music", "Business conversations",
+  "Wellness", "Photography", "Movies", "Local events", "Traveling", "Gaming", "Language exchange", "Entrepreneurship"
+];
+export const meetupVibeOptions = [
+  "Quiet coffee", "Park walk", "Study session", "Group dinner", "Game night", "Prayer circle",
+  "Volunteer activity", "Bookstore visit", "Fitness walk", "Brunch meetup", "Museum visit",
+  "Outdoor hangout", "Creative session"
+];
+export const goalOptions = [
+  "Friendship", "Growth", "Accountability", "Consistency", "Service", "Encouragement", "Faith", "Wellness",
+  "Find local community", "Meet regularly", "Build routines", "Try new activities", "Expand social circle",
+  "Stay motivated", "Meet people with similar lifestyles"
+];
+export const availabilityOptions = [
+  "Weekday evenings", "Friday nights", "Saturday mornings", "Saturday afternoons", "Sunday afternoons",
+  "Flexible", "After work", "After class", "After shift"
+];
 
 export const profile: EditableCircleProfile = {
   firstName: "Maya",
   bio: "Looking for a thoughtful circle that values consistency and real-life connection.",
-  cityHint: "North side",
-  pronouns: "she/her",
+  city: "Boston",
+  gender: "Female",
+  avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200",
 };
 
 export const defaultPreferences: CirclePreferences = {
   ageRange: "28-34",
-  personality: "calm",
-  interests: ["Study", "Prayer", "Walking"],
-  goals: ["Friendship", "Growth", "Accountability"],
+  backgrounds: ["Education"],
+  interests: ["Study", "Prayer", "Walking", "Books"],
+  meetupVibes: ["Quiet coffee", "Park walk", "Bookstore visit"],
+  goals: ["Friendship", "Growth", "Accountability", "Find local community"],
   availability: ["Weekday evenings", "Sunday afternoons"],
   distanceRange: "within 1–3 miles",
   meetupComfort: "Public daytime only",

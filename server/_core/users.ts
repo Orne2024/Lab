@@ -20,21 +20,9 @@ export function registerUserRoutes(app: Express) {
   app.put("/api/users/profile", async (req: Request, res: Response) => {
     try {
       const user = await sdk.authenticateRequest(req);
-      const { firstName, lastName, city, phoneNumber, ageRange, interest } = req.body;
+      const data = req.body;
 
-      if (!firstName || !lastName || !city || !phoneNumber || !ageRange || !interest) {
-        res.status(400).json({ error: "Missing required fields" });
-        return;
-      }
-
-      await db.saveOnboardingProfile(user.id, {
-        firstName,
-        lastName,
-        city,
-        phoneNumber,
-        ageRange,
-        interest,
-      });
+      await db.saveOnboardingProfile(user.id, data);
 
       res.json({ success: true });
     } catch (error) {

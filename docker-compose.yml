@@ -44,15 +44,15 @@ volumes:
 #       - "3000:3000"
 #     environment:
 #       NODE_ENV: production
-#       # On utilise toujours l'alias 'mysql-docker' car ils seront sur le même réseau
+#       # Always use 'mysql-docker' alias as they will be on the same network
 #       DATABASE_URL: mysql://root:root@mysql-docker:3306/circletrust
 #     networks:
 #       - microservices-net
-#     # Note : Le "depends_on" avec condition "healthy" ne fonctionne pas 
-#     # nativement à travers deux fichiers Compose différents. 
-#     # L'app tentera de se connecter et réussira si le container du Projet 1 est prêt.
+#     # Note: 'depends_on' with 'healthy' condition doesn't work natively 
+#     # across two different Compose files. 
+#     # The app will attempt to connect and succeed if the Project 1 container is ready.
 
 # networks:
-#   # On indique que le réseau existe déjà et a été créé par le Projet 1
+#   # Indicates that the network already exists and was created by Project 1
 #   microservices-net:
 #     external: true
