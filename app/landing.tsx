@@ -22,9 +22,11 @@ import {
   MessageSquare,} from "lucide-react-native";
 import { Link, useRouter } from "expo-router";
 import { ScreenContainer } from "@/components/screen-container";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function LandingPage() {
   const router = useRouter();
+  const { user } = useAuth();
   const { width } = useWindowDimensions();
   const isMobile = width < 768;
 
@@ -55,23 +57,23 @@ export default function LandingPage() {
 
           {!isMobile && (
             <View className="flex flex-row items-center gap-4">
-              <Link href="/auth?mode=login" asChild>
+              <Link href={user ? "/(tabs)" : "/auth?mode=login"} asChild>
                 <TouchableOpacity className="px-4 py-2">
-                  <Text className="text-sm font-medium text-slate-600">Log In</Text>
+                  <Text className="text-sm font-medium text-slate-600">{user ? "Go to App" : "Log In"}</Text>
                 </TouchableOpacity>
               </Link>
-              <Link href="/auth?mode=signup" asChild>
+              <Link href={user ? "/(tabs)" : "/auth?mode=signup"} asChild>
                 <TouchableOpacity className="rounded-lg bg-purple-700 px-5 py-3 shadow-lg shadow-purple-200">
-                  <Text className="text-sm font-semibold text-white">Sign Up</Text>
+                  <Text className="text-sm font-semibold text-white">{user ? "Dashboard" : "Sign Up"}</Text>
                 </TouchableOpacity>
               </Link>
             </View>
           )}
 
           {isMobile && (
-            <Link href="/auth?mode=signup" asChild>
+            <Link href={user ? "/(tabs)" : "/auth?mode=signup"} asChild>
               <TouchableOpacity className="rounded-lg bg-purple-700 px-4 py-2 shadow-lg shadow-purple-200">
-                <Text className="text-sm font-semibold text-white">Get Started</Text>
+                <Text className="text-sm font-semibold text-white">{user ? "Enter App" : "Get Started"}</Text>
               </TouchableOpacity>
             </Link>
           )}
@@ -105,9 +107,9 @@ export default function LandingPage() {
             </View>
 
             <View className="mt-10 flex flex-row flex-wrap gap-4">
-              <Link href="/auth?mode=signup" asChild>
+              <Link href={user ? "/(tabs)/profile" : "/auth?mode=signup"} asChild>
                 <TouchableOpacity className="rounded-xl bg-purple-700 px-7 py-4 shadow-xl shadow-purple-200">
-                  <Text className="font-semibold text-white">Join community</Text>
+                  <Text className="font-semibold text-white">{user ? "Go to My Profile" : "Join community"}</Text>
                 </TouchableOpacity>
               </Link>
 

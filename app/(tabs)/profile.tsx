@@ -3,6 +3,9 @@ import { User, MapPin, Calendar, Heart, ShieldCheck, Briefcase, Clock, Sparkles,
 import * as ImagePicker from "expo-image-picker";
 import { Image } from "expo-image";
 import { useMemo } from "react";
+import * as Auth from "@/lib/_core/auth";
+import { useAuth } from "@/hooks/use-auth";
+import { useRouter } from "expo-router";
 
 import { ScreenContainer } from "@/components/screen-container";
 import {
@@ -167,6 +170,13 @@ export default function ProfileScreen() {
     togglePremiumPreview,
     toggleHostPreview,
   } = useCircleTrust();
+  const { logout } = useAuth();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await logout();
+    router.replace("/landing");
+  };
 
   const pickImage = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -369,6 +379,18 @@ export default function ProfileScreen() {
             <Text className="text-xs leading-4 text-muted text-center mt-1">{lastSavedMessage}</Text>
           </View>
         </Section>
+      ),
+    },
+    {
+      id: "logout",
+      content: (
+        <TouchableOpacity 
+          className="mt-4 rounded-2xl bg-red-500/10 px-4 py-4 border border-red-500/20" 
+          activeOpacity={0.82} 
+          onPress={handleLogout}
+        >
+          <Text className="text-center font-bold text-red-500">Log Out</Text>
+        </TouchableOpacity>
       ),
     },
   ];

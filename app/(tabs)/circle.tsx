@@ -24,7 +24,6 @@ import {
 } from "lucide-react-native";
 
 import { ScreenContainer } from "@/components/screen-container";
-import "./CirclePage.css";
 
 const members = [
   {
@@ -66,8 +65,8 @@ export default function CirclePage() {
     <ScreenContainer className="bg-[#09090F]">
       <ScrollView 
         showsVerticalScrollIndicator={false} 
-        contentContainerStyle={{ padding: 24, paddingBottom: 100 }}
-        className="circle-page"
+        contentContainerStyle={{ paddingBottom: 120 }}
+        className="flex-1 px-4 pt-4"
       >
         {/* Back to Home */}
         <TouchableOpacity 
@@ -78,64 +77,61 @@ export default function CirclePage() {
           <Text className="ml-2 text-[#A78BFA] text-base font-bold">Back to Home</Text>
         </TouchableOpacity>
 
-        {/* Circle Header */}
-        <View className="relative overflow-hidden min-h-[245px] rounded-[24px] border border-white/10 mb-6 bg-[#111118]">
+        {/* Circle Header Hero */}
+        <View className="relative overflow-hidden rounded-[32px] border border-white/10 mb-6 bg-[#111118] min-h-[340px]">
           <Image 
-            source="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=1600" 
+            source="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=1200" 
             className="absolute inset-0 w-full h-full"
             contentFit="cover"
-            style={{ width: "100%", height: "100%" }}
-            transition={1000}
+            priority="high"
+            transition={300}
+            style={{ width: '100%', height: '100%', position: 'absolute' }}
           />
-          <View className="absolute inset-0 bg-black/40" />
-          <View className="circle-hero-overlay" />
-
-          {/* Circle Logo */}
-          <View className="circle-logo-wrap absolute left-8 top-12 border-2 border-[#7C5CFF] bg-[#7C5CFF]/15 items-center justify-center">
-            <Leaf size={48} color="#A78BFA" />
-          </View>
-
-          <View className="pl-[160px] pt-12 pb-8 pr-8 min-h-[245px] justify-end">
-            <View className="flex-row items-center gap-3 flex-wrap">
-              <Text className="text-[28px] font-bold text-white tracking-tight leading-none">Sunday Growth Circle A</Text>
-              <View className="bg-[#7C5CFF]/20 px-3 py-1.5 rounded-full border border-[#A78BFA]/20">
-                <Text className="text-[#A78BFA] text-[11px] font-bold uppercase tracking-wider">New Circle</Text>
+          <View className="absolute inset-0 bg-black/60" />
+          
+          <View className="flex-1 p-6 justify-between">
+            {/* Top Bar inside Hero */}
+            <View className="flex-row justify-between items-start">
+              <View className="w-14 h-14 rounded-full border border-white/20 bg-white/10 items-center justify-center">
+                <Leaf size={24} color="#A78BFA" />
               </View>
+              <TouchableOpacity className="w-10 h-10 rounded-full bg-white/10 items-center justify-center border border-white/10">
+                <Settings size={18} color="white" />
+              </TouchableOpacity>
             </View>
 
-            <Text className="text-[#A1A1AA] text-sm mt-3 mb-4">5 members • Boston, MA • Formed May 11, 2025</Text>
-            
-            <Text className="text-[#F5F5F7] text-base mb-4 leading-6">
-              A circle for faith, growth, and meaningful friendships.
-            </Text>
+            {/* Bottom Content inside Hero */}
+            <View className="gap-3">
+              <View className="flex-col items-start gap-2">
+                <Text className="text-[24px] font-bold text-white tracking-tight leading-tight">Sunday Growth Circle A</Text>
+                <View className="bg-[#7C5CFF] px-3 py-1 rounded-full">
+                  <Text className="text-white text-[10px] font-bold uppercase tracking-wider">Active Circle</Text>
+                </View>
+              </View>
 
-            <View className="flex-row justify-between items-end">
-              <View className="flex-row flex-wrap gap-2.5 flex-1 mr-4">
-                {["Faith", "Growth", "Study", "Coffee", "Community"].map(tag => (
-                  <View key={tag} className="bg-white/10 px-3.5 py-2 rounded-full">
-                    <Text className="text-[#E7E5F2] text-[12px] font-medium">{tag}</Text>
+              <Text className="text-[#A1A1AA] text-sm font-medium">5 members • Boston, MA</Text>
+              
+              <View className="flex-row flex-wrap gap-2 mt-2">
+                {["Faith", "Growth", "Study", "Coffee"].map(tag => (
+                  <View key={tag} className="bg-white/10 px-3 py-1.5 rounded-lg border border-white/5">
+                    <Text className="text-white/80 text-[10px] font-bold uppercase tracking-tight">{tag}</Text>
                   </View>
                 ))}
               </View>
-              
-              <TouchableOpacity className="flex-row items-center bg-white/10 px-4 py-3 rounded-full gap-2">
-                <Settings size={16} color="white" />
-                <Text className="text-white text-sm font-bold">Circle Settings</Text>
-              </TouchableOpacity>
             </View>
           </View>
         </View>
 
-        <View className="flex-row gap-5 mb-6">
+        <View className="flex-col gap-6 mb-6">
           {/* Upcoming Meetup */}
-          <View className="flex-1 bg-[#111118] border border-white/10 rounded-[24px] p-6 shadow-2xl">
-            <View className="flex-row items-start gap-3.5 mb-6">
-              <View className="h-11 w-11 rounded-full bg-[#7C5CFF]/20 items-center justify-center">
-                <Calendar size={20} color="#A78BFA" />
+          <View className="w-full bg-[#111118] border border-white/10 rounded-[24px] p-5 shadow-2xl">
+            <View className="flex-row items-start gap-3 mb-6">
+              <View className="h-10 w-10 rounded-full bg-[#7C5CFF]/20 items-center justify-center">
+                <Calendar size={18} color="#A78BFA" />
               </View>
-              <View>
-                <Text className="text-white text-xl font-bold tracking-tight">Upcoming Meetup</Text>
-                <Text className="text-[#A1A1AA] text-xs mt-1">Let’s plan our first meetup together!</Text>
+              <View className="flex-1">
+                <Text className="text-white text-lg font-bold tracking-tight">Upcoming Meetup</Text>
+                <Text className="text-[#A1A1AA] text-[10px] mt-0.5">Let’s plan our first meetup together!</Text>
               </View>
             </View>
 
@@ -185,14 +181,14 @@ export default function CirclePage() {
           </View>
 
           {/* Your Circle Members */}
-          <View className="flex-1 bg-[#111118] border border-white/10 rounded-[24px] p-6 shadow-2xl">
-            <View className="flex-row items-start gap-3.5 mb-6">
-              <View className="h-11 w-11 rounded-full bg-[#7C5CFF]/20 items-center justify-center">
-                <Users size={20} color="#A78BFA" />
+          <View className="w-full bg-[#111118] border border-white/10 rounded-[24px] p-5 shadow-2xl">
+            <View className="flex-row items-start gap-3 mb-6">
+              <View className="h-10 w-10 rounded-full bg-[#7C5CFF]/20 items-center justify-center">
+                <Users size={18} color="#A78BFA" />
               </View>
-              <View>
-                <Text className="text-white text-xl font-bold tracking-tight">Your Circle Members</Text>
-                <Text className="text-[#A1A1AA] text-xs mt-1">5 members</Text>
+              <View className="flex-1">
+                <Text className="text-white text-lg font-bold tracking-tight">Circle Members</Text>
+                <Text className="text-[#A1A1AA] text-[10px] mt-0.5">5 active members</Text>
               </View>
             </View>
 
@@ -202,7 +198,7 @@ export default function CirclePage() {
                   key={member.name} 
                   className={`flex-row justify-between items-center py-4 ${i !== members.length - 1 ? "border-b border-white/5" : ""}`}
                 >
-                  <View className="flex-row items-center gap-3.5">
+                  <View className="flex-row items-center gap-3.5 flex-1">
                     <View className="relative">
                       <Image source={member.avatar} className="w-12 h-12 rounded-full" style={{ width: 48, height: 48 }} />
                       <View 
@@ -212,9 +208,9 @@ export default function CirclePage() {
                         }`} 
                       />
                     </View>
-                    <Text className="text-white text-lg font-bold">{member.name}</Text>
+                    <Text className="text-white text-lg font-bold flex-1" numberOfLines={1}>{member.name}</Text>
                   </View>
-                  <Text className="text-[#A1A1AA] text-sm font-medium">{member.label}</Text>
+                  <Text className="text-[#A1A1AA] text-sm font-medium ml-2">{member.label}</Text>
                 </View>
               ))}
             </View>
@@ -238,8 +234,8 @@ export default function CirclePage() {
             </TouchableOpacity>
           </View>
 
-          <View className="flex-row gap-6">
-            <TouchableOpacity className="flex-1 min-h-[210px] border border-dashed border-white/20 bg-white/5 rounded-[22px] items-center justify-center p-6 shadow-inner">
+          <View className="flex-col gap-6">
+            <TouchableOpacity className="w-full min-h-[180px] border border-dashed border-white/20 bg-white/5 rounded-[22px] items-center justify-center p-6 shadow-inner">
               <View className="w-14 h-14 rounded-full bg-[#7C5CFF]/25 items-center justify-center mb-3">
                 <Plus size={32} color="#A78BFA" />
               </View>
@@ -248,7 +244,7 @@ export default function CirclePage() {
               <Text className="text-[#A1A1AA] text-xs">Only visible to circle members</Text>
             </TouchableOpacity>
 
-            <View className="flex-1 items-center justify-center gap-3 px-6">
+            <View className="w-full items-center justify-center gap-3 px-6 mt-4">
               <View className="w-full h-24 rounded-[22px] bg-black/40 overflow-hidden relative mb-2">
                 <Image 
                   source="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=700" 
@@ -280,10 +276,10 @@ export default function CirclePage() {
             </TouchableOpacity>
           </View>
 
-          <View className="flex-row gap-6 items-center">
-            <View className="flex-[1.2] bg-white/[0.03] rounded-[22px] p-7 flex-row items-center gap-7">
-              <View className="w-36 h-36 rounded-full bg-gradient-to-tr from-[#1E1B4B] to-[#7C5CFF] items-center justify-center">
-                <Text className="text-5xl">👋</Text>
+          <View className="flex-col gap-6 items-center">
+            <View className="w-full bg-white/[0.03] rounded-[22px] p-6 flex-col items-center gap-6">
+              <View className="w-28 h-28 rounded-full bg-gradient-to-tr from-[#1E1B4B] to-[#7C5CFF] items-center justify-center">
+                <Text className="text-4xl">👋</Text>
               </View>
               <View className="flex-1">
                 <Text className="text-white text-lg font-bold mb-1">Building your circle's foundation</Text>
@@ -296,7 +292,7 @@ export default function CirclePage() {
               </View>
             </View>
 
-            <TouchableOpacity className="flex-1 bg-white/[0.015] border border-dashed border-white/20 rounded-[22px] p-7 items-center justify-center min-h-[235px] gap-3 text-center">
+            <TouchableOpacity className="w-full bg-white/[0.015] border border-dashed border-white/20 rounded-[22px] p-7 items-center justify-center min-h-[200px] gap-3 text-center">
               <View className="w-12 h-12 rounded-full bg-[#7C5CFF]/25 items-center justify-center">
                 <Plus size={28} color="#A78BFA" />
               </View>
