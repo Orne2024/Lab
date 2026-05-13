@@ -6,53 +6,41 @@ services:
       - "3000:3000"
     environment:
       NODE_ENV: production
+      # Always use 'mysql-docker' alias as they will be on the same network
       DATABASE_URL: mysql://root:root@mysql-docker:3306/circletrust
     networks:
-      - back
-  mysql-docker:
-    image: mysql:8.3.0
+      - microservices-net
+
+  mysql:
+    image: mysql:8.0
     container_name: mysql-docker
-    restart: unless-stopped
+    restart: always
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: circletrust
     ports:
-      - "3307:3306"
-    volumes:
-      - circletrust_db:/var/lib/mysql
+      - "3306:3306"
     networks:
-      - back
-    healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root --password=root"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
+      - microservices-net
+
+  minio:
+    image: minio/minio
+    container_name: minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    networks:
+      - microservices-net
 
 networks:
-  back:
-    driver: bridge
+  microservices-net:
+    external: true
 
 volumes:
-  circletrust_db:
-
-
-# services:
-#   app:
-#     build: .
-#     restart: unless-stopped
-#     ports:
-#       - "3000:3000"
-#     environment:
-#       NODE_ENV: production
-#       # Always use 'mysql-docker' alias as they will be on the same network
-#       DATABASE_URL: mysql://root:root@mysql-docker:3306/circletrust
-#     networks:
-#       - microservices-net
-#     # Note: 'depends_on' with 'healthy' condition doesn't work natively 
-#     # across two different Compose files. 
-#     # The app will attempt to connect and succeed if the Project 1 container is ready.
-
-# networks:
-#   # Indicates that the network already exists and was created by Project 1
-#   microservices-net:
-#     external: true
+  minio_data:

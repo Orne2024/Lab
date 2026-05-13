@@ -8,6 +8,8 @@ import {
   type CirclePreferences,
   type EditableCircleProfile,
 } from "@/lib/circletrust-demo";
+import { useAuth } from "@/hooks/use-auth";
+import { useEffect } from "react";
 
 export type CircleTrustState = {
   profile: EditableCircleProfile;
@@ -57,6 +59,41 @@ export function CircleTrustProvider({ children }: { children: ReactNode }) {
   const [hasCompletedFirstMatch, setHasCompletedFirstMatch] = useState(false);
   const [circleRevealRun, setCircleRevealRun] = useState(0);
   const [favorites, setFavorites] = useState<string[]>([]);
+  
+  const { user } = useAuth();
+
+  useEffect(() => {
+    if (user?.profile) {
+      setProfile({
+        firstName: user.profile.firstName,
+        city: user.city || "Nearby",
+        bio: user.profile.bio || "",
+        avatar: user.verification?.selfie || null, // Fallback to selfie for now
+        gender: "", // Not in DB profile yet
+      });
+      setPreferences({
+        ageRange: "28-34", // Default for now
+        interests: user.profile.interests,
+        goals: user.profile.goals,
+        backgrounds: user.profile.backgrounds,
+        availability: user.profile.availability,
+        meetupVibes: [],
+        distanceRange: "within 3–5 miles",
+        meetupComfort: "Calm public places",
+        customBackground: "",
+      });
+    }
+    
+    if (user?.verification) {
+      const statusMap: Record<string, CircleTrustState["verificationStatus"]> = {
+        "pending": "Pending review",
+        "verified": "Verified",
+        "rejected": "Needs ID + selfie",
+        "not_started": "Needs ID + selfie"
+      };
+      setVerificationStatus(statusMap[user.verification.status] || "Needs ID + selfie");
+    }
+  }, [user]);
 
   const completeCircleHatching = useCallback(() => {
     setHasCompletedFirstMatch(true);

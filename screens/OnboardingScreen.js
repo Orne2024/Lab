@@ -7,6 +7,7 @@ import {
   ScrollView,
   ActivityIndicator,
   Alert,
+  Platform,
 } from "react-native";
 import { useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
@@ -119,6 +120,11 @@ export default function OnboardingScreen() {
     }
   };
 
+  const uriToBlob = async (uri) => {
+    const response = await fetch(uri);
+    return await response.blob();
+  };
+
   const handleSubmit = async () => {
     console.log("[Onboarding] Submitting application process started...");
     
@@ -129,17 +135,17 @@ export default function OnboardingScreen() {
       // 1. Update Profile on Server
       console.log("[Onboarding] Sending profile data to server...");
       
-      // Add a 15 second timeout to the API calls
+      // Add a 60 second timeout for document uploads on mobile
       const timeoutPromise = new Promise((_, reject) => 
-        setTimeout(() => reject(new Error("Request timed out. Please check your connection.")), 15000)
+        setTimeout(() => reject(new Error("Request timed out. Please check your connection and try again.")), 60000)
       );
 
       await Promise.race([
         Api.updateUserProfile({
-          firstName: user.name?.split(" ")[0] || "Member",
-          city: user.city || "Nearby",
+          firstName: user?.name ? user.name.split(" ")[0] : "Member",
+          city: user?.city || "Nearby",
           bio: shortIntro,
-          gender: user.gender,
+          gender: user?.gender,
           backgrounds,
           customBackground,
           interests,
@@ -158,12 +164,21 @@ export default function OnboardingScreen() {
       if (idFront && idBack && selfie) {
         console.log("[Onboarding] Uploading identification documents...");
         const formData = new FormData();
-        // @ts-ignore - FormData handling in React Native
-        formData.append("idFront", { uri: idFront, name: "id_front.jpg", type: "image/jpeg" });
-        // @ts-ignore
-        formData.append("idBack", { uri: idBack, name: "id_back.jpg", type: "image/jpeg" });
-        // @ts-ignore
-        formData.append("selfie", { uri: selfie, name: "selfie.jpg", type: "image/jpeg" });
+        if (Platform.OS === "web") {
+          // Web version: Convert URIs to real Blobs
+          const idFrontBlob = await uriToBlob(idFront);
+          const idBackBlob = await uriToBlob(idBack);
+          const selfieBlob = await uriToBlob(selfie);
+          
+          formData.append("idFront", idFrontBlob, "idFront.jpg");
+          formData.append("idBack", idBackBlob, "idBack.jpg");
+          formData.append("selfie", selfieBlob, "selfie.jpg");
+        } else {
+          // Native version: React Native fetch handles this object format
+          formData.append("idFront", { uri: idFront, name: "idFront.jpg", type: "image/jpeg" });
+          formData.append("idBack", { uri: idBack, name: "idBack.jpg", type: "image/jpeg" });
+          formData.append("selfie", { uri: selfie, name: "selfie.jpg", type: "image/jpeg" });
+        }
         await Api.uploadDocuments(formData);
         console.log("[Onboarding] Document upload successful.");
       }
@@ -182,10 +197,10 @@ export default function OnboardingScreen() {
       // 4. Update CircleTrust local state for the preview
       console.log("[Onboarding] Syncing local CircleTrust state...");
       updateProfile({ 
-        firstName: user.name?.split(" ")[0] || "Member", 
-        city: user.city || "Nearby", 
+        firstName: user?.name?.split(" ")[0] || "Member", 
+        city: user?.city || "Nearby", 
         bio: shortIntro, 
-        gender: user.gender 
+        gender: user?.gender 
       });
       updatePreferences({ 
         backgrounds,
@@ -200,18 +215,22 @@ export default function OnboardingScreen() {
       setVerificationStatus(idFront ? "Pending review" : "Verified");
 
       // 5. Final Redirection
-      console.log("[Onboarding] Navigating to profile tab...");
-      router.replace("/profile");
-    } catch (stateError) {
-      console.error("[Onboarding] State Update Error:", stateError);
-      Alert.alert("Error", "Your data was saved but we couldn't redirect you. Please try restarting the app.");
+      console.log("[Onboarding] Redirecting to profile...");
+      router.replace("/(tabs)/profile");
+    } catch (error) {
+      console.error("[Onboarding] Submission Failed:", error);
+      setLoading(false);
+      Alert.alert(
+        "Submission Error", 
+        error instanceof Error ? error.message : "Something went wrong while saving your profile. Please try again."
+      );
     } finally {
       setLoading(false);
       console.log("[Onboarding] Process complete.");
     }
   };
 
-  const renderStep1 = () => (
+  const renderInterestsStep = () => (
     <ScrollView className="flex-1 px-6 pt-4">
       <View className="mb-6">
         <Text className="text-2xl font-bold text-white mb-1">Your background</Text>
@@ -263,8 +282,9 @@ export default function OnboardingScreen() {
 
       <View className="flex-row gap-4 mb-10">
         <TouchableOpacity 
+          activeOpacity={0.8}
           onPress={handleNextStep}
-          className="flex-1 bg-primary py-4 rounded-2xl items-center flex-row justify-center shadow-lg shadow-purple-900"
+          className="flex-1 bg-[#8B5CF6] py-5 rounded-2xl items-center flex-row justify-center shadow-lg"
         >
           <Text className="text-white font-bold text-lg mr-2">Continue</Text>
           <ChevronRight size={20} color="white" />
@@ -273,7 +293,7 @@ export default function OnboardingScreen() {
     </ScrollView>
   );
 
-  const renderStep3 = () => (
+  const renderVibesStep = () => (
     <ScrollView className="flex-1 px-6 pt-4">
       <View className="mb-6">
         <Text className="text-2xl font-bold text-white mb-1">Preferred meetup vibe</Text>
@@ -325,14 +345,16 @@ export default function OnboardingScreen() {
 
       <View className="flex-row gap-4 mb-10">
         <TouchableOpacity 
+          activeOpacity={0.7}
           onPress={handleBackStep}
-          className="flex-1 bg-purple-900/40 border-purple-500/30"
+          className="flex-1 bg-white/5 py-5 rounded-2xl items-center justify-center border border-white/10"
         >
-          <Text className="text-muted font-bold text-lg">Back</Text>
+          <Text className="text-white/60 font-bold text-lg">Back</Text>
         </TouchableOpacity>
         <TouchableOpacity 
+          activeOpacity={0.8}
           onPress={handleNextStep}
-          className="flex-[2] bg-primary py-4 rounded-2xl items-center flex-row justify-center shadow-lg shadow-purple-900"
+          className="flex-[2] bg-[#8B5CF6] py-5 rounded-2xl items-center flex-row justify-center shadow-lg"
         >
           <Text className="text-white font-bold text-lg mr-2">Continue</Text>
           <ChevronRight size={20} color="white" />
@@ -341,7 +363,7 @@ export default function OnboardingScreen() {
     </ScrollView>
   );
 
-  const renderStep4 = () => (
+  const renderVerificationStep = () => (
     <ScrollView className="flex-1 px-6 pt-4">
       <View className="mb-6">
         <Text className="text-2xl font-bold text-white mb-1">Circle preferences</Text>
@@ -389,20 +411,22 @@ export default function OnboardingScreen() {
 
       <View className="flex-row gap-4 mb-10">
         <TouchableOpacity 
+          activeOpacity={0.7}
           onPress={handleBackStep}
-          className="flex-1 bg-purple-900/40 border-purple-500/30"
+          className="flex-1 bg-white/5 py-5 rounded-2xl items-center justify-center border border-white/10"
         >
-          <Text className="text-muted font-bold text-lg">Back</Text>
+          <Text className="text-white/60 font-bold text-lg">Back</Text>
         </TouchableOpacity>
         <TouchableOpacity 
+          activeOpacity={0.8}
           onPress={handleSubmit}
           disabled={loading}
-          className={`flex-[2] py-4 rounded-2xl items-center shadow-lg ${loading ? "bg-muted" : "bg-primary shadow-primary/20"}`}
+          className={`flex-[2] py-5 rounded-2xl items-center shadow-lg ${loading ? "bg-white/10" : "bg-[#8B5CF6]"}`}
         >
           {loading ? (
             <ActivityIndicator color="white" />
           ) : (
-            <Text className="text-background font-bold text-lg">Submit my application</Text>
+            <Text className="text-white font-bold text-lg">Submit application</Text>
           )}
         </TouchableOpacity>
       </View>
@@ -411,25 +435,30 @@ export default function OnboardingScreen() {
 
   return (
     <View className="flex-1 bg-[#0B0714]">
-      {/* Progress Bar */}
-      <View className="px-6 pt-12 pb-4">
-        <View className="flex-row justify-between items-center mb-2">
-          <Text className="text-primary font-bold tracking-widest uppercase">Step {step}/3</Text>
-          <Text className="text-textMuted text-xs font-bold uppercase tracking-widest">
-            {step === 1 ? "Interests" : step === 2 ? "Preferences" : "Verification"}
+      {/* Progress Bar Container */}
+      <View style={{ paddingHorizontal: 24, paddingTop: 60, paddingBottom: 20 }}>
+        <View className="flex-row justify-between items-center mb-3">
+          <Text className="text-[#8B5CF6] font-bold text-xs uppercase tracking-widest">Step {step} / 3</Text>
+          <Text className="text-[#8B839C] text-[10px] font-bold uppercase tracking-widest">
+            {step === 1 ? "Your World & Interests" : step === 2 ? "Vibes & Availability" : "Preferences & ID"}
           </Text>
         </View>
-        <View className="h-1.5 bg-white/[0.03] rounded-full overflow-hidden border border-white/5">
+        <View style={{ height: 6, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 3, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}>
           <View 
-            className="h-full bg-primary shadow-lg shadow-primary/30" 
-            style={{ width: `${(step / 3) * 100}%` }} 
+            style={{ 
+              height: '100%', 
+              backgroundColor: '#8B5CF6', 
+              width: `${(step / 3) * 100}%`,
+              borderRadius: 3
+            }} 
           />
         </View>
       </View>
 
-      {step === 1 && renderStep1()}
-      {step === 2 && renderStep3()}
-      {step === 3 && renderStep4()}
+      {/* Render Steps */}
+      {step === 1 && renderInterestsStep()}
+      {step === 2 && renderVibesStep()}
+      {step === 3 && renderVerificationStep()}
     </View>
   );
 }
@@ -438,7 +467,7 @@ function InputItem({ icon, label, value, onChange, placeholder, helperText, keyb
   return (
     <View>
       <Text className="text-muted text-sm mb-2 ml-1 font-medium">{label}</Text>
-      <View className="flex-row items-center bg-white/[0.02] border border-white/5 rounded-2xl px-5 py-5">
+      <View className="flex-row items-center bg-white/[0.03] border border-white/5 rounded-2xl px-5 py-5">
         <View className="mr-3">{icon}</View>
         <TextInput
           placeholder={placeholder || label}
@@ -446,7 +475,7 @@ function InputItem({ icon, label, value, onChange, placeholder, helperText, keyb
           value={value}
           onChangeText={onChange}
           keyboardType={keyboardType}
-          className="flex-1 text-white font-medium"
+          className="flex-1 text-white font-medium h-12"
         />
       </View>
       {helperText && <Text className="text-gray-500 text-[10px] mt-1 ml-1 leading-tight">{helperText}</Text>}
@@ -458,8 +487,8 @@ function SelectionChip({ label, emoji, selected, onPress }) {
   return (
     <TouchableOpacity
       onPress={onPress}
-      className={`flex-row items-center px-4 py-3 rounded-xl border ${
-        selected ? "bg-primary border-purple-500" : "bg-purple-900/30 border-purple-500/20"
+      className={`flex-row items-center px-4 py-3.5 rounded-xl border ${
+        selected ? "bg-[#8B5CF6] border-[#A78BFA]" : "bg-white/5 border-white/10"
       }`}
     >
       {emoji && <Text className="mr-2 text-lg">{emoji}</Text>}
@@ -482,7 +511,12 @@ function UploadZone({ label, uri, onPress, hint }) {
       >
         {uri ? (
           <View className="w-full h-full">
-            <Image source={uri} className="w-full h-full" contentFit="cover" />
+            <Image 
+              source={{ uri }} 
+              className="w-full h-full" 
+              style={{ width: '100%', height: '100%' }}
+              contentFit="cover" 
+            />
             <View className="absolute inset-0 bg-black/40 items-center justify-center">
               <Camera size={32} color="white" />
               <Text className="text-white font-bold mt-2">Edit</Text>

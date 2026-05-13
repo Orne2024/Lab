@@ -7,9 +7,25 @@ export type User = {
   openId: string;
   name: string | null;
   email: string | null;
+  city: string | null;
   loginMethod: string | null;
   lastSignedIn: Date;
   isFirstLogin?: boolean;
+  profile?: {
+    firstName: string;
+    bio: string | null;
+    interests: string[];
+    goals: string[];
+    backgrounds: string[];
+    availability: string[];
+    onboardingComplete: boolean;
+  } | null;
+  verification?: {
+    status: string;
+    idFront: string | null;
+    idBack: string | null;
+    selfie: string | null;
+  } | null;
 };
 
 export async function getSessionToken(): Promise<string | null> {

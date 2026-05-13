@@ -30,17 +30,12 @@ export const API_BASE_URL = env.apiBaseUrl;
  * URL pattern: https://PORT-sandboxid.region.domain
  */
 export function getApiBaseUrl(): string {
-  // If API_BASE_URL is set, use it
-  if (API_BASE_URL) {
-    return API_BASE_URL.replace(/\/$/, "");
-  }
-
-  // On web, derive from current hostname by replacing port 8081 with 3000
+  // On web, prioritize deriving from current hostname to avoid CORS/connection issues
   if (ReactNative.Platform.OS === "web" && typeof window !== "undefined" && window.location) {
     const { protocol, hostname, port } = window.location;
     
-    // Handle localhost and other hostnames with explicit port 8081
-    if (port === "8081") {
+    // If we are on localhost, always try to reach the API on localhost:3000
+    if (hostname === "localhost" || hostname === "127.0.0.1") {
       return `${protocol}//${hostname}:3000`;
     }
 
@@ -51,7 +46,12 @@ export function getApiBaseUrl(): string {
     }
   }
 
-  // Fallback to empty (will use relative URL)
+  // If API_BASE_URL is set, use it (typically for mobile or explicit config)
+  if (API_BASE_URL) {
+    return API_BASE_URL.replace(/\/$/, "");
+  }
+
+  // Fallback
   return "";
 }
 

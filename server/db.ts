@@ -598,6 +598,8 @@ export async function saveOnboardingProfile(userId: number, input: any) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
+  console.log(`[Database] Saving onboarding profile for user ${userId}:`, JSON.stringify(input, null, 2));
+
   // Update user name and city if available
   const userUpdate: any = {};
   if (input.firstName) {
@@ -653,9 +655,7 @@ export async function saveVerificationDocuments(userId: number, keys: {
     userId,
     status: "pending" as const,
     idDocumentKey: keys.idFront,
-    // Note: the schema currently only has idDocumentKey and selfieKey. 
-    // We'll store idBack in a separate record or update schema if needed.
-    // For now, let's assume idDocumentKey is for the front.
+    idDocumentBackKey: keys.idBack,
     selfieKey: keys.selfie,
   };
 
@@ -665,4 +665,39 @@ export async function saveVerificationDocuments(userId: number, keys: {
     await db.insert(verificationRecords).values(recordData);
   }
 }
+export async function getFullUserProfile(openId: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
 
+  const [user] = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
+  if (!user) return undefined;
+
+  const userId = user.id;
+  const [profile] = await db.select().from(profiles).where(eq(profiles.userId, userId)).limit(1);
+  const [verification] = await db.select().from(verificationRecords).where(eq(verificationRecords.userId, userId)).limit(1);
+
+  let interests: string[] = [];
+  let goals: string[] = [];
+  let availability: string[] = [];
+  let backgrounds: string[] = [];
+
+  if (profile) {
+    try { interests = JSON.parse(profile.interestsJson || "[]"); } catch (e) {}
+    try { goals = JSON.parse(profile.goalsJson || "[]"); } catch (e) {}
+    try { availability = JSON.parse(profile.availabilityJson || "[]"); } catch (e) {}
+    try { backgrounds = JSON.parse(profile.backgroundsJson || "[]"); } catch (e) {}
+  }
+
+  return {
+    ...user,
+    profile: profile ? {
+      ...profile,
+      interests,
+      goals,
+      availability,
+      backgrounds
+    } : null,
+    verification: verification || null,
+    isFirstLogin: await getIsFirstLogin(userId)
+  };
+}

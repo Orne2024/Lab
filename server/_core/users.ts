@@ -33,6 +33,59 @@ export function registerUserRoutes(app: Express) {
     }
   });
 
+  // ---------------------------------------------------------------------
+  // GET endpoint – returns the complete stored profile for the authenticated user.
+  // ---------------------------------------------------------------------
+  app.get("/api/users/profile", async (req: Request, res: Response) => {
+    try {
+      const user = await sdk.authenticateRequest(req);
+      const fullUser = await db.getFullUserProfile(user.openId);
+      if (!fullUser) {
+        return res.status(404).json({ error: "User profile not found" });
+      }
+      res.json({ user: fullUser });
+    } catch (error) {
+      console.error("[Users] Profile fetch failed:", error);
+      res.status(error instanceof Error && error.message === "Invalid session cookie" ? 401 : 500).json({
+        error: error instanceof Error ? error.message : "Profile fetch failed",
+      });
+    }
+  });
+
+  /**
+   * Get current user profile
+   * GET /api/users/profile
+   */
+  app.get("/api/users/profile", async (req: Request, res: Response) => {
+    try {
+      const user = await sdk.authenticateRequest(req);
+      const fullUser = await db.getFullUserProfile(user.openId);
+      
+      res.json({ 
+        user: {
+          id: fullUser?.id,
+          openId: fullUser?.openId,
+          name: fullUser?.name,
+          email: fullUser?.email,
+          city: fullUser?.city,
+          profile: fullUser?.profile,
+          verification: fullUser?.verification ? {
+            status: fullUser.verification.status,
+            idFront: fullUser.verification.idDocumentKey,
+            idBack: fullUser.verification.idDocumentBackKey,
+            selfie: fullUser.verification.selfieKey
+          } : null
+        },
+        isFirstLogin: fullUser?.isFirstLogin ?? false
+      });
+    } catch (error) {
+      console.error("[Users] Profile fetch failed:", error);
+      res.status(error instanceof Error && error.message === "Invalid session cookie" ? 401 : 500).json({
+        error: error instanceof Error ? error.message : "Profile fetch failed",
+      });
+    }
+  });
+
   /**
    * Upload verification documents (Step 2 of onboarding)
    * POST /api/users/documents

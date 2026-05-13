@@ -29,7 +29,12 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
   throw new Error(`No available port found starting from ${startPort}`);
 }
 
+import { initStorage } from "../storage";
+
 async function startServer() {
+  // Initialize storage (MinIO bucket creation)
+  await initStorage();
+
   const app = express();
   const server = createServer(app);
 

@@ -36,7 +36,7 @@ export default function AuthScreen() {
     onSuccess: (data) => {
       if (data.user) {
         updateUser(data.user);
-        Auth.setSessionToken(data.user.openId);
+        Auth.setSessionToken(data.sessionToken);
       }
       // New users must complete the 4-step onboarding
       router.replace("/onboarding");
@@ -50,7 +50,7 @@ export default function AuthScreen() {
     onSuccess: (data) => {
       if (data.user) {
         updateUser(data.user);
-        Auth.setSessionToken(data.user.openId);
+        Auth.setSessionToken(data.sessionToken);
       }
       // Returning users go straight to their profile
       router.replace("/(tabs)/profile");
@@ -145,7 +145,7 @@ export default function AuthScreen() {
                         placeholder="First"
                         value={firstName}
                         onChangeText={setFirstName}
-                        className="flex-1 text-white font-medium"
+                        className="flex-1 text-white font-medium h-12"
                         placeholderTextColor="#8B839C"
                         editable={!isLoading}
                       />
@@ -158,7 +158,7 @@ export default function AuthScreen() {
                         placeholder="Last"
                         value={lastName}
                         onChangeText={setLastName}
-                        className="flex-1 text-white font-medium"
+                        className="flex-1 text-white font-medium h-12"
                         placeholderTextColor="#8B839C"
                         editable={!isLoading}
                       />
@@ -217,18 +217,20 @@ export default function AuthScreen() {
                 <View className="gap-6">
                   <View>
                     <Text className="text-textMuted text-xs mb-3 ml-1 font-bold uppercase tracking-widest">Gender</Text>
-                    <View className="flex-row bg-white/[0.02] border border-white/5 rounded-2xl p-1.5">
+                    <View className="flex-row bg-[#1A1523] border border-white/10 rounded-2xl p-1.5">
                       <TouchableOpacity 
+                        activeOpacity={0.7}
                         onPress={() => setGender("Female")}
-                        className={`flex-1 py-4 rounded-xl items-center justify-center ${gender === "Female" ? "bg-primary shadow-lg shadow-primary/20" : ""}`}
+                        className={`flex-1 py-4 rounded-xl items-center justify-center ${gender === "Female" ? "bg-[#8B5CF6]" : "bg-transparent"}`}
                       >
-                        <Text className={`font-bold ${gender === "Female" ? "text-background" : "text-muted"}`}>Female</Text>
+                        <Text className={`font-bold ${gender === "Female" ? "text-white" : "text-[#8B839C]"}`}>Female</Text>
                       </TouchableOpacity>
                       <TouchableOpacity 
+                        activeOpacity={0.7}
                         onPress={() => setGender("Male")}
-                        className={`flex-1 py-4 rounded-xl items-center justify-center ${gender === "Male" ? "bg-primary shadow-lg shadow-primary/20" : ""}`}
+                        className={`flex-1 py-4 rounded-xl items-center justify-center ${gender === "Male" ? "bg-[#8B5CF6]" : "bg-transparent"}`}
                       >
-                        <Text className={`font-bold ${gender === "Male" ? "text-background" : "text-muted"}`}>Male</Text>
+                        <Text className={`font-bold ${gender === "Male" ? "text-white" : "text-[#8B839C]"}`}>Male</Text>
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -241,7 +243,7 @@ export default function AuthScreen() {
                         placeholder="e.g. New York"
                         value={city}
                         onChangeText={setCity}
-                        className="flex-1 text-white font-medium"
+                        className="flex-1 text-white font-medium h-12"
                         placeholderTextColor="#8B839C"
                         editable={!isLoading}
                       />
@@ -253,12 +255,13 @@ export default function AuthScreen() {
               <TouchableOpacity 
                 onPress={handleAuth}
                 disabled={isLoading}
-                className="w-full bg-primary py-5 rounded-[24px] items-center shadow-xl shadow-primary/20 mt-4"
+                activeOpacity={0.8}
+                className="w-full bg-[#8B5CF6] py-5 rounded-[24px] items-center shadow-xl mt-4"
               >
                 {isLoading ? (
                   <ActivityIndicator color="white" />
                 ) : (
-                  <Text className="text-lg font-bold text-background">
+                  <Text className="text-lg font-bold text-white">
                     {mode === "login" ? "Sign in" : "Create account"}
                   </Text>
                 )}

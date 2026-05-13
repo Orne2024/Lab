@@ -5,6 +5,8 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
 import * as db from "./db";
 
+import { sdk } from "./_core/sdk";
+
 const ageRangeSchema = z.enum(["21-27", "28-34", "35-44", "45+"]);
 const personalitySchema = z.enum(["calm", "social", "active", "focused"]);
 const rsvpSchema = z.enum(["going", "maybe", "declined"]);
@@ -44,9 +46,12 @@ export const appRouter = router({
       .mutation(async ({ input, ctx }) => {
         const user = await db.signupUser(input);
         const cookieOptions = getSessionCookieOptions(ctx.req);
-        // In a real app, you'd sign a JWT here. For now, we'll just use openId as a simple session.
-        ctx.res.cookie(COOKIE_NAME, user.openId, cookieOptions);
-        return { success: true, user };
+        const sessionToken = await sdk.createSessionToken(user.openId, {
+          name: user.name || user.email || "User",
+          expiresInMs: 365 * 24 * 60 * 60 * 1000,
+        });
+        ctx.res.cookie(COOKIE_NAME, sessionToken, { ...cookieOptions, maxAge: 365 * 24 * 60 * 60 * 1000 });
+        return { success: true, user, sessionToken };
       }),
     login: publicProcedure
       .input(
@@ -61,8 +66,12 @@ export const appRouter = router({
           throw new Error("Invalid email or password");
         }
         const cookieOptions = getSessionCookieOptions(ctx.req);
-        ctx.res.cookie(COOKIE_NAME, user.openId, cookieOptions);
-        return { success: true, user };
+        const sessionToken = await sdk.createSessionToken(user.openId, {
+          name: user.name || user.email || "User",
+          expiresInMs: 365 * 24 * 60 * 60 * 1000,
+        });
+        ctx.res.cookie(COOKIE_NAME, sessionToken, { ...cookieOptions, maxAge: 365 * 24 * 60 * 60 * 1000 });
+        return { success: true, user, sessionToken };
       }),
     logout: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
@@ -88,7 +97,7 @@ export const appRouter = router({
       .input(z.object({ body: z.string().trim().min(1).max(1000) }))
       .mutation(({ input }) => db.sendMessage(input.body)),
     events: publicProcedure.query(() => db.listEvents()),
-    createEvent: publicProcedure.input(eventInputSchema).mutation(({ input }) => db.createEvent(input)),
+    createEvent: publicProcedure.input(eventInputSchema).mutation(({ input }) => input ? db.createEvent(input) : null),
     rsvp: publicProcedure
       .input(z.object({ eventId: z.number().int().positive(), status: rsvpSchema }))
       .mutation(({ input }) => db.updateRsvp(input.eventId, input.status)),

@@ -204,7 +204,9 @@ class SDKServer {
         name,
       };
     } catch (error) {
-      console.warn("[Auth] Session verification failed", String(error));
+      console.warn("[Auth] Session verification failed for token:", cookieValue?.substring(0, 20) + "...");
+      console.warn("[Auth] Error detail:", error instanceof Error ? error.message : String(error));
+      console.warn("[Auth] Secret key length used:", this.getSessionSecret().length);
       return null;
     }
   }
@@ -231,7 +233,7 @@ class SDKServer {
     } as GetUserInfoWithJwtResponse;
   }
 
-  async authenticateRequest(req: Request): Promise<User> {
+  async authenticateRequest(req: Request): Promise<User & { isFirstLogin: boolean }> {
     // Regular authentication flow
     const authHeader = req.headers.authorization || req.headers.Authorization;
     let token: string | undefined;
@@ -244,12 +246,17 @@ class SDKServer {
     const session = await this.verifySession(sessionCookie);
 
     if (!session) {
+      // In development, if session verification fails but we are on localhost, 
+      // we might want to be more lenient or at least log the error clearly.
+      console.warn("[Auth] Invalid session cookie for request to:", req.url);
       throw ForbiddenError("Invalid session cookie");
     }
 
     const sessionUserId = session.openId;
     const signedInAt = new Date();
-    let user = await db.getUserByOpenId(sessionUserId);
+    // Use getFullUserProfile to get everything in one go
+    const userWithProfile = await db.getFullUserProfile(sessionUserId);
+    let user = userWithProfile || await db.getUserByOpenId(sessionUserId);
 
     // If user not in DB, sync from OAuth server automatically
     if (!user) {

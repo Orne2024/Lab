@@ -48,6 +48,7 @@ export const verificationRecords = mysqlTable("verificationRecords", {
   userId: int("userId").notNull(),
   status: mysqlEnum("status", ["not_started", "pending", "verified", "rejected"]).default("not_started").notNull(),
   idDocumentKey: varchar("idDocumentKey", { length: 255 }),
+  idDocumentBackKey: varchar("idDocumentBackKey", { length: 255 }),
   selfieKey: varchar("selfieKey", { length: 255 }),
   reviewedAt: timestamp("reviewedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),

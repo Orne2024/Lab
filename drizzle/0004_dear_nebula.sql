@@ -1,0 +1,1 @@
+ALTER TABLE `verificationRecords` ADD `idDocumentBackKey` varchar(255);

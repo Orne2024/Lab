@@ -4,6 +4,7 @@ import * as db from "../db";
 import { getUserByOpenId, upsertUser } from "../db";
 import { getSessionCookieOptions } from "./cookies";
 import { sdk } from "./sdk";
+import { storageGetUrl } from "../storage";
 
 function getQueryParam(req: Request, key: string): string | undefined {
   const value = req.query[key];
@@ -41,26 +42,31 @@ async function syncUser(userInfo: {
   );
 }
 
-function buildUserResponse(
-  user:
-    | (Awaited<ReturnType<typeof getUserByOpenId>> & { isFirstLogin?: boolean })
-    | {
-        openId: string;
-        name?: string | null;
-        email?: string | null;
-        loginMethod?: string | null;
-        lastSignedIn?: Date | null;
-        isFirstLogin?: boolean;
-      },
-) {
+function buildUserResponse(user: any) {
   return {
-    id: (user as any)?.id ?? null,
+    id: user?.id ?? null,
     openId: user?.openId ?? null,
     name: user?.name ?? null,
     email: user?.email ?? null,
+    city: user?.city || user?.profile?.city || null,
     loginMethod: user?.loginMethod ?? null,
     lastSignedIn: (user?.lastSignedIn ?? new Date()).toISOString(),
     isFirstLogin: user?.isFirstLogin ?? false,
+    profile: user?.profile ? {
+      firstName: user.profile.firstName,
+      bio: user.profile.bio,
+      interests: user.profile.interests || [],
+      goals: user.profile.goals || [],
+      backgrounds: user.profile.backgrounds || [],
+      availability: user.profile.availability || [],
+      onboardingComplete: user.profile.onboardingComplete
+    } : null,
+    verification: user?.verification ? {
+      status: user.verification.status,
+      idFront: user.verification.idDocumentKey ? storageGetUrl(user.verification.idDocumentKey) : null,
+      idBack: user.verification.idDocumentBackKey ? storageGetUrl(user.verification.idDocumentBackKey) : null,
+      selfie: user.verification.selfieKey ? storageGetUrl(user.verification.selfieKey) : null
+    } : null
   };
 }
 
