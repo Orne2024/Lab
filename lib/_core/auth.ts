@@ -11,6 +11,8 @@ export type User = {
   loginMethod: string | null;
   lastSignedIn: Date;
   isFirstLogin?: boolean;
+  role?: "user" | "admin";
+  isActive?: boolean;
   profile?: {
     firstName: string;
     bio: string | null;

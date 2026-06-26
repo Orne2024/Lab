@@ -2,7 +2,7 @@ import { z } from "zod";
 import { COOKIE_NAME } from "../shared/const.js";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { publicProcedure, adminProcedure, router } from "./_core/trpc";
 import * as db from "./db";
 
 import { sdk } from "./_core/sdk";
@@ -125,6 +125,29 @@ export const appRouter = router({
         }),
       )
       .query(({ input }) => db.getMeetupSuggestions(input.circleId, input.city, input.interests, input.goals, input.energy)),
+  }),
+
+  admin: router({
+    listUsers: adminProcedure.query(async () => {
+      return db.listUsersForAdmin();
+    }),
+    toggleUserActive: adminProcedure
+      .input(
+        z.object({
+          userId: z.number().int().positive(),
+          isActive: z.boolean(),
+        }),
+      )
+      .mutation(async ({ input }) => {
+        if (input.isActive) {
+          const isFirstLogin = await db.getIsFirstLogin(input.userId);
+          if (isFirstLogin) {
+            throw new Error("Le compte ne peut pas être activé car le profil de l'utilisateur est incomplet.");
+          }
+        }
+        await db.updateUserActiveStatus(input.userId, input.isActive);
+        return { success: true };
+      }),
   }),
 });
 

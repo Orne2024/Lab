@@ -52,6 +52,8 @@ function buildUserResponse(user: any) {
     loginMethod: user?.loginMethod ?? null,
     lastSignedIn: (user?.lastSignedIn ?? new Date()).toISOString(),
     isFirstLogin: user?.isFirstLogin ?? false,
+    role: user?.role ?? "user",
+    isActive: user?.isActive !== false,
     profile: user?.profile ? {
       firstName: user.profile.firstName,
       bio: user.profile.bio,

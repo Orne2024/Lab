@@ -280,6 +280,10 @@ class SDKServer {
       throw ForbiddenError("User not found");
     }
 
+    if (user.isActive === false) {
+      throw ForbiddenError("Account is deactivated");
+    }
+
     await db.upsertUser({
       openId: user.openId,
       lastSignedIn: signedInAt,

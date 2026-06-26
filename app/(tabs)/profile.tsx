@@ -170,7 +170,7 @@ export default function ProfileScreen() {
     togglePremiumPreview,
     toggleHostPreview,
   } = useCircleTrust();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const router = useRouter();
 
   const handleLogout = async () => {
@@ -377,6 +377,16 @@ export default function ProfileScreen() {
               </TouchableOpacity>
             </View>
             <Text className="text-xs leading-4 text-muted text-center mt-1">{lastSavedMessage}</Text>
+            {user?.role === "admin" && (
+              <TouchableOpacity
+                className="mt-3 rounded-2xl bg-purple-600/20 px-4 py-4 border border-purple-500/30 flex-row items-center justify-center gap-2"
+                activeOpacity={0.82}
+                onPress={() => router.push("/admin")}
+              >
+                <Sparkles size={18} color="#A78BFA" />
+                <Text className="text-center font-bold text-purple-300">Admin Panel</Text>
+              </TouchableOpacity>
+            )}
           </View>
         </Section>
       ),

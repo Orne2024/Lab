@@ -701,3 +701,49 @@ export async function getFullUserProfile(openId: string) {
     isFirstLogin: await getIsFirstLogin(userId)
   };
 }
+
+export async function listUsersForAdmin() {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const allUsers = await db.select().from(users);
+  
+  const result = [];
+  for (const user of allUsers) {
+    const [profile] = await db.select().from(profiles).where(eq(profiles.userId, user.id)).limit(1);
+    const [verification] = await db.select().from(verificationRecords).where(eq(verificationRecords.userId, user.id)).limit(1);
+
+    let interests: string[] = [];
+    let goals: string[] = [];
+    let availability: string[] = [];
+    let backgrounds: string[] = [];
+
+    if (profile) {
+      try { interests = JSON.parse(profile.interestsJson || "[]"); } catch (e) {}
+      try { goals = JSON.parse(profile.goalsJson || "[]"); } catch (e) {}
+      try { availability = JSON.parse(profile.availabilityJson || "[]"); } catch (e) {}
+      try { backgrounds = JSON.parse(profile.backgroundsJson || "[]"); } catch (e) {}
+    }
+
+    result.push({
+      ...user,
+      profile: profile ? {
+        ...profile,
+        interests,
+        goals,
+        availability,
+        backgrounds
+      } : null,
+      verification: verification || null,
+    });
+  }
+
+  return result;
+}
+
+export async function updateUserActiveStatus(userId: number, isActive: boolean) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(users).set({ isActive }).where(eq(users.id, userId));
+}
+
